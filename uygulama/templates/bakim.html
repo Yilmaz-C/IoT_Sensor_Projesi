@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_makro.html" import rozet %}
+{% block baslik %}Bakım{% endblock %}
+{% block icerik %}
+<h1>Bakım Yönetimi</h1>
+<div class="row g-3">
+  <div class="col-xl-4">
+    <div class="kart mb-3">
+      <h2>Bakım Başlat <span class="sql-not ms-2"><code>sp_bakim_baslat</code></span></h2>
+      <form method="post" class="row g-2">
+        <div class="col-12"><label class="form-label">Cihaz *</label>
+          <select name="cihaz_id" class="form-select" required><option value="">Seçiniz</option>
+          {% for c in cihaz_listesi %}<option value="{{ c.cihaz_id }}">{{ c.cihaz_adi }} ({{ c.seri_no }}) — {{ c.durum }}</option>{% endfor %}</select></div>
+        <div class="col-12"><label class="form-label">Bakım tipi *</label>
+          <select name="bakim_tipi" class="form-select" required>{% for t in tipler %}<option>{{ t }}</option>{% endfor %}</select></div>
+        <div class="col-12"><label class="form-label">Açıklama</label><input name="aciklama" class="form-control" maxlength="255"></div>
+        <div class="col-12"><button class="btn btn-primary w-100">Başlat (cihaz BAKIMDA olur)</button></div>
+      </form>
+      <div class="sql-not mt-2">Teknisyen = sağ üstte seçili kullanıcı. Prosedür transaction içinde bakım kaydı açar ve cihaz durumunu değiştirir; değişiklik trigger ile loglanır.</div>
+    </div>
+    <div class="kart">
+      <h2>Bakım Tipine Göre Maliyet</h2>
+      <table class="table table-sm"><thead><tr><th>Tip</th><th class="sayi">Adet</th><th class="sayi">Ort. süre (sa)</th><th class="sayi">Toplam</th></tr></thead><tbody>
+      {% for o in ozet %}<tr><td>{{ o.bakim_tipi }}</td><td class="sayi">{{ o.adet }}</td><td class="sayi">{{ o.ort_sure }}</td><td class="sayi">{{ o.toplam|sayi }} ₺</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+  </div>
+  <div class="col-xl-8">
+    <div class="kart">
+      <h2>Bakım Kayıtları <span class="sql-not ms-2"><code>vw_bakim_gecmisi</code></span></h2>
+      <div class="table-responsive"><table class="table align-middle">
+        <thead><tr><th>#</th><th>Cihaz</th><th>Lokasyon</th><th>Tip</th><th>Teknisyen</th><th>Başlangıç</th><th>Bitiş</th><th class="sayi">Süre</th><th class="sayi">Maliyet</th></tr></thead>
+        <tbody>
+        {% for b in bakimlar %}
+        <tr class="{% if not b.bitis %}table-warning{% endif %}">
+          <td>{{ b.bakim_id }}</td><td><a href="{{ url_for('cihaz_detay', cid=b.cihaz_id) }}">{{ b.cihaz_adi }}</a></td><td>{{ b.lokasyon_adi }}</td>
+          <td>{{ b.bakim_tipi }}</td><td>{{ b.teknisyen }}</td><td class="text-nowrap">{{ b.baslangic|tarih }}</td>
+          <td class="text-nowrap">{% if b.bitis %}{{ b.bitis|tarih }}{% else %}
+            <form method="post" action="{{ url_for('bakim_bitir', bid=b.bakim_id) }}" class="d-flex gap-1">
+              <input type="number" step="0.01" min="0" name="maliyet" placeholder="Maliyet ₺" class="form-control form-control-sm" style="width:100px">
+              <input name="not" placeholder="Not" class="form-control form-control-sm" style="width:120px">
+              <button class="btn btn-success btn-sm" title="sp_bakim_bitir">Bitir</button>
+            </form>{% endif %}</td>
+          <td class="sayi">{{ b.sure_saat }} sa</td><td class="sayi">{{ b.maliyet|sayi }} ₺</td>
+        </tr>
+        {% if b.aciklama %}<tr class="{% if not b.bitis %}table-warning{% endif %}"><td></td><td colspan="8" class="small text-body-secondary pt-0">{{ b.aciklama }}</td></tr>{% endif %}
+        {% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_makro.html" import sec, duz_sec %}
+{% block baslik %}{{ 'Cihaz Düzenle' if cid else 'Yeni Cihaz' }}{% endblock %}
+{% block icerik %}
+<h1>{{ 'Cihaz Düzenle' if cid else 'Yeni Cihaz' }}</h1>
+<div class="kart" style="max-width:760px">
+  <form method="post" class="row g-3">
+    <div class="col-md-5"><label class="form-label">Seri No *</label>
+      <input name="seri_no" class="form-control font-monospace" required maxlength="30" value="{{ cihaz.seri_no or '' }}" placeholder="ör. SNS-TH2-0050"></div>
+    <div class="col-md-7"><label class="form-label">Cihaz Adı *</label>
+      <input name="cihaz_adi" class="form-control" required maxlength="80" value="{{ cihaz.cihaz_adi or '' }}"></div>
+    <div class="col-md-6"><label class="form-label">Model *</label>{{ sec('model_id', modeller, cihaz.model_id, 'model_id', 'ad', bos='Seçiniz', zorunlu=True) }}</div>
+    <div class="col-md-6"><label class="form-label">Lokasyon *</label>{{ sec('lokasyon_id', lokasyonlar, cihaz.lokasyon_id, 'lokasyon_id', 'lokasyon_adi', bos='Seçiniz', zorunlu=True) }}</div>
+    <div class="col-md-4"><label class="form-label">Firmware</label>
+      <input name="firmware_surumu" class="form-control" maxlength="20" value="{{ cihaz.firmware_surumu or '' }}"></div>
+    <div class="col-md-4"><label class="form-label">Kurulum Tarihi *</label>
+      <input type="date" name="kurulum_tarihi" class="form-control" required value="{{ cihaz.kurulum_tarihi }}"></div>
+    {% if cid %}
+    <div class="col-md-4"><label class="form-label">Durum</label>{{ duz_sec('durum', durumlar, cihaz.durum) }}
+      <div class="form-text">Durum değişikliği <code>trg_cihaz_sonra_guncelle</code> ile geçmişe yazılır.</div></div>
+    {% endif %}
+    <div class="col-12 d-flex gap-2">
+      <button class="btn btn-primary">Kaydet</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('cihaz_detay', cid=cid) if cid else url_for('cihazlar') }}">Vazgeç</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

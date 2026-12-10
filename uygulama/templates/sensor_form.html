@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_makro.html" import sec %}
+{% block baslik %}{{ 'Sensör Düzenle' if sid else 'Yeni Sensör' }}{% endblock %}
+{% block icerik %}
+<h1>{{ 'Sensör #' ~ sid ~ ' Düzenle' if sid else 'Yeni Sensör' }}</h1>
+<div class="kart" style="max-width:820px">
+  <form method="post" class="row g-3">
+    {% if sid %}
+    <div class="col-12"><div class="alert alert-light border mb-0 py-2"><b>{{ s.cihaz_adi }}</b> · Kanal {{ s.kanal_no }} · {{ s.tip_adi }} ({{ s.birim }}) · {{ s.lokasyon_adi }}</div></div>
+    {% else %}
+    <div class="col-md-6"><label class="form-label">Cihaz *</label>{{ sec('cihaz_id', cihaz_listesi, s.cihaz_id, 'cihaz_id', 'cihaz_adi', bos='Seçiniz', zorunlu=True) }}</div>
+    <div class="col-md-4"><label class="form-label">Ölçüm Tipi *</label>{{ sec('tip_id', tipler, s.tip_id, 'tip_id', 'tip_adi', bos='Seçiniz', zorunlu=True) }}</div>
+    <div class="col-md-2"><label class="form-label">Kanal No *</label><input type="number" min="1" max="255" name="kanal_no" class="form-control" required value="{{ s.kanal_no or '' }}"></div>
+    {% endif %}
+    <div class="col-md-4"><label class="form-label">Örnekleme periyodu (sn) *</label><input type="number" min="1" max="86400" name="ornekleme_saniye" class="form-control" required value="{{ s.ornekleme_saniye }}"></div>
+    <div class="col-md-4"><label class="form-label">Kalibrasyon ofseti</label><input type="number" step="0.001" name="kalibrasyon_ofseti" class="form-control" value="{{ s.kalibrasyon_ofseti }}">
+      <div class="form-text"><code>sp_olcum_ekle</code> ham değere ekler.</div></div>
+    {% if sid %}
+    <div class="col-md-4 d-flex align-items-end"><div class="form-check mb-2">
+      <input class="form-check-input" type="checkbox" name="aktif" value="1" id="aktif" {% if s.aktif in (1, '1') %}checked{% endif %}>
+      <label for="aktif" class="form-check-label">Sensör aktif</label></div></div>
+    {% endif %}
+
+    <div class="col-12"><hr class="my-1"><h3 class="h6 mt-2">Eşik Değerleri <span class="sql-not">(boş bırakılan limit yok sayılır; doğrulama: <code>trg_esik_once_ekle / trg_esik_once_guncelle</code>)</span></h3></div>
+    {% for sev, renk in [('uyari','warning'),('kritik','danger')] %}
+    <div class="col-md-6"><div class="border border-{{ renk }} rounded p-2">
+      <div class="fw-semibold text-{{ renk }} mb-1">{{ 'UYARI' if sev == 'uyari' else 'KRİTİK' }}</div>
+      <div class="row g-2">
+        <div class="col"><label class="form-label small">Alt limit</label><input type="number" step="0.001" name="{{ sev }}_alt" class="form-control" value="{{ s[sev ~ '_alt'] if s[sev ~ '_alt'] is not none else '' }}"></div>
+        <div class="col"><label class="form-label small">Üst limit</label><input type="number" step="0.001" name="{{ sev }}_ust" class="form-control" value="{{ s[sev ~ '_ust'] if s[sev ~ '_ust'] is not none else '' }}"></div>
+      </div>
+    </div></div>
+    {% endfor %}
+    <div class="col-12 d-flex gap-2">
+      <button class="btn btn-primary">Kaydet</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('sensorler') }}">Vazgeç</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

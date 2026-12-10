@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_makro.html" import rozet %}
+{% block baslik %}Alarm #{{ a.alarm_id }}{% endblock %}
+{% block icerik %}
+<h1>Alarm #{{ a.alarm_id }} {{ rozet(a.seviye) }} {{ rozet(a.durum) }}</h1>
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="kart mb-3">
+      <h2>Ayrıntılar</h2>
+      <dl class="row small mb-0">
+        <dt class="col-5">Lokasyon</dt><dd class="col-7">{{ a.lokasyon_adi }}</dd>
+        <dt class="col-5">Cihaz</dt><dd class="col-7"><a href="{{ url_for('cihaz_detay', cid=a.cihaz_id) }}">{{ a.cihaz_adi }}</a></dd>
+        <dt class="col-5">Sensör</dt><dd class="col-7">#{{ a.sensor_id }} {{ a.tip_adi }}</dd>
+        <dt class="col-5">Ölçülen değer</dt><dd class="col-7 fw-semibold">{{ a.deger|sayi }} {{ a.birim }} (ölçüm #{{ a.olcum_id }})</dd>
+        <dt class="col-5">Aşılan limit</dt><dd class="col-7">{{ 'Alt' if a.ihlal_yonu == 'ALT' else 'Üst' }} limit {{ a.asilan_limit|sayi }} {{ a.birim }}</dd>
+        <dt class="col-5">Oluşma</dt><dd class="col-7">{{ a.olusma_zamani|tarih }}</dd>
+        <dt class="col-5">Kapanma</dt><dd class="col-7">{{ a.kapanma_zamani|tarih }}</dd>
+        <dt class="col-5">Süre</dt><dd class="col-7">{{ a.sure_dakika }} dk</dd>
+      </dl>
+    </div>
+    <div class="kart">
+      <h2>İşlem Yap <span class="sql-not ms-2"><code>sp_alarm_islem</code></span></h2>
+      <form method="post" action="{{ url_for('alarm_islem', aid=a.alarm_id) }}">
+        <textarea name="aciklama" class="form-control mb-2" rows="2" maxlength="255" placeholder="Açıklama / not"></textarea>
+        <div class="d-flex gap-2">
+          <button name="islem" value="ONAY" class="btn btn-warning btn-sm">Onayla</button>
+          <button name="islem" value="KAPATMA" class="btn btn-secondary btn-sm">Kapat</button>
+          <button name="islem" value="YORUM" class="btn btn-outline-info btn-sm">Yorum ekle</button>
+        </div>
+      </form>
+      <div class="sql-not mt-2">Geçersiz geçişleri (ör. kapalı alarmı onaylama) prosedür ve <code>trg_alarm_once_guncelle</code> engeller.</div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="kart mb-3">
+      <h2>Alarm Anındaki Zaman Serisi (±3 saat)</h2>
+      <canvas id="grafik" height="110"></canvas>
+    </div>
+    <div class="kart">
+      <h2>İşlem Geçmişi <span class="sql-not ms-2"><code>alarm_islem</code></span></h2>
+      <table class="table table-sm"><thead><tr><th>Zaman</th><th>İşlem</th><th>Kullanıcı</th><th>Açıklama</th></tr></thead><tbody>
+      {% for i in islemler %}<tr><td>{{ i.islem_zamani|tarih }}</td><td>{{ rozet(i.islem_tipi) }}</td><td>{{ i.kullanici }}</td><td>{{ i.aciklama or '' }}</td></tr>
+      {% else %}<tr><td colspan="4" class="text-body-secondary">Henüz işlem yapılmadı.</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block js %}
+<script src="{{ url_for('static', filename='chart.umd.min.js') }}"></script>
+<script>
+const veri = {{ cevre|map(attribute='deger')|map('float')|list|tojson }};
+const etiket = {{ cevre|map(attribute='olcum_zamani')|map('tarih', '%H:%M')|list|tojson }};
+const alarmZaman = {{ a.olusma_zamani|tarih('%H:%M')|tojson }};
+const limitler = {{ {'uyari_alt': esik.uyari_alt, 'uyari_ust': esik.uyari_ust, 'kritik_alt': esik.kritik_alt, 'kritik_ust': esik.kritik_ust}|tojson }};
+const ds = [{label: '{{ a.tip_adi }} ({{ a.birim }})', data: veri, borderColor: '#0d6efd', tension: .25,
+  pointRadius: etiket.map(e => e === alarmZaman ? 6 : 1.5), pointBackgroundColor: etiket.map(e => e === alarmZaman ? '#dc3545' : '#0d6efd')}];
+for (const [ad, renk] of [['uyari_ust','#ffc107'],['uyari_alt','#ffc107'],['kritik_ust','#dc3545'],['kritik_alt','#dc3545']]) {
+  if (limitler[ad] !== null) ds.push({label: ad.replace('_',' '), data: veri.map(() => parseFloat(limitler[ad])), borderColor: renk, borderDash: [6,4], pointRadius: 0, borderWidth: 1.2});
+}
+new Chart(document.getElementById('grafik'), {type: 'line', data: {labels: etiket, datasets: ds},
+  options: {plugins: {legend: {position: 'bottom'}}, scales: {x: {ticks: {maxTicksLimit: 14}}}}});
+</script>
+{% endblock %}

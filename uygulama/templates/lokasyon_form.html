@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block baslik %}Lokasyon Düzenle{% endblock %}
+{% block icerik %}
+<h1>Lokasyon Düzenle</h1>
+<div class="kart" style="max-width:700px">
+  <form method="post" class="row g-3">
+    <div class="col-md-6"><label class="form-label">Lokasyon adı *</label><input name="lokasyon_adi" class="form-control" required value="{{ l.lokasyon_adi }}"></div>
+    <div class="col-md-6"><label class="form-label">Bina *</label><input name="bina" class="form-control" required value="{{ l.bina }}"></div>
+    <div class="col-md-3"><label class="form-label">Kat</label><input type="number" name="kat" class="form-control" value="{{ l.kat }}"></div>
+    <div class="col-md-3"><label class="form-label">Oda *</label><input name="oda" class="form-control" required value="{{ l.oda }}"></div>
+    <div class="col-md-3"><label class="form-label">Enlem</label><input type="number" step="0.000001" name="enlem" class="form-control" value="{{ l.enlem if l.enlem is not none }}"></div>
+    <div class="col-md-3"><label class="form-label">Boylam</label><input type="number" step="0.000001" name="boylam" class="form-control" value="{{ l.boylam if l.boylam is not none }}"></div>
+    <div class="col-12 d-flex gap-2"><button class="btn btn-primary">Kaydet</button><a class="btn btn-outline-secondary" href="{{ url_for('tanimlar') }}">Vazgeç</a></div>
+  </form>
+</div>
+{% endblock %}

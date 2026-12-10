@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "_makro.html" import rozet, cevrimici, limit %}
+{% block baslik %}{{ c.cihaz_adi }}{% endblock %}
+{% block icerik %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h1 class="mb-1">{{ c.cihaz_adi }} {{ rozet(c.durum) }}</h1>
+    <div class="text-body-secondary small"><span class="font-monospace">{{ c.seri_no }}</span> · {{ c.model }} ({{ c.haberlesme }}, {{ c.guc_kaynagi }}) · {{ c.lokasyon_adi }} · Firmware {{ c.firmware_surumu or '-' }} · Kurulum {{ c.kurulum_tarihi|tarih('%d.%m.%Y') }}</div>
+    <div class="small mt-1">{{ cevrimici(c.cevrimici) }} — son iletişim {{ c.son_iletisim|tarih }}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('sensor_form', cihaz=c.cihaz_id) }}">+ Sensör Ekle</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('cihaz_form', cid=c.cihaz_id) }}">Düzenle</a>
+    <form method="post" action="{{ url_for('cihaz_sil', cid=c.cihaz_id) }}" onsubmit="return confirm('Cihaz silinsin mi?')">
+      <button class="btn btn-outline-danger btn-sm" title="Ölçümü olan cihazı trg_cihaz_once_sil engeller">Sil</button>
+    </form>
+  </div>
+</div>
+
+<div class="kart mb-3">
+  <h2>Sensörler <span class="sql-not ms-2"><code>vw_sensor_detay</code> ⟕ <code>vw_son_olcumler</code></span></h2>
+  <div class="table-responsive"><table class="table align-middle">
+    <thead><tr><th>Kanal</th><th>Sensör #</th><th>Tip</th><th>Periyot</th><th class="sayi">Ofset</th><th>Uyarı aralığı</th><th>Kritik aralık</th><th class="sayi">Son değer</th><th>Durum</th><th>Aktif</th><th></th></tr></thead>
+    <tbody>
+    {% for s in sensorler %}
+    <tr>
+      <td>{{ s.kanal_no }}</td><td>{{ s.sensor_id }}</td><td>{{ s.tip_adi }} ({{ s.birim }})</td>
+      <td>{{ s.ornekleme_saniye // 60 }} dk</td><td class="sayi">{{ s.kalibrasyon_ofseti|sayi(3) }}</td>
+      <td>{{ limit(s.uyari_alt, s.uyari_ust) }}</td><td>{{ limit(s.kritik_alt, s.kritik_ust) }}</td>
+      <td class="sayi fw-semibold">{{ s.son_deger|sayi }} <div class="small text-body-secondary fw-normal">{{ s.son_zaman|tarih }}</div></td>
+      <td>{{ rozet(s.esik_durumu) if s.esik_durumu else '-' }}</td>
+      <td>{{ '✔' if s.aktif else '✖' }}</td>
+      <td class="text-nowrap"><a class="btn btn-outline-secondary btn-sm" href="{{ url_for('sensor_form', sid=s.sensor_id) }}">Düzenle</a>
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('raporlar', sensor=s.sensor_id) }}">Grafik</a></td>
+    </tr>
+    {% else %}<tr><td colspan="11" class="text-center text-body-secondary">Bu cihaza henüz sensör eklenmemiş.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-5"><div class="kart">
+    <h2>Durum Geçmişi <span class="sql-not ms-2">trigger: <code>trg_cihaz_sonra_guncelle</code></span></h2>
+    <table class="table table-sm"><thead><tr><th>Zaman</th><th>Eski</th><th></th><th>Yeni</th></tr></thead><tbody>
+    {% for g in gecmis %}<tr><td>{{ g.degisim_zamani|tarih }}</td><td>{{ rozet(g.eski_durum) }}</td><td>→</td><td>{{ rozet(g.yeni_durum) }}</td></tr>
+    {% else %}<tr><td colspan="4" class="text-body-secondary">Durum değişikliği yok.</td></tr>{% endfor %}
+    </tbody></table>
+  </div></div>
+  <div class="col-lg-7"><div class="kart">
+    <h2>Bakım Kayıtları <span class="sql-not ms-2"><code>vw_bakim_gecmisi</code></span></h2>
+    <table class="table table-sm"><thead><tr><th>Tip</th><th>Başlangıç</th><th>Bitiş</th><th class="sayi">Süre (sa)</th><th>Teknisyen</th><th class="sayi">Maliyet</th></tr></thead><tbody>
+    {% for b in bakimlar %}<tr><td>{{ b.bakim_tipi }}</td><td>{{ b.baslangic|tarih }}</td><td>{{ b.bitis|tarih if b.bitis else '⏳ devam ediyor' }}</td><td class="sayi">{{ b.sure_saat }}</td><td>{{ b.teknisyen }}</td><td class="sayi">{{ b.maliyet|sayi }} ₺</td></tr>
+    {% else %}<tr><td colspan="6" class="text-body-secondary">Bakım kaydı yok.</td></tr>{% endfor %}
+    </tbody></table>
+  </div></div>
+</div>
+{% endblock %}

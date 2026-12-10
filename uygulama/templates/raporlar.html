@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% from "_makro.html" import limit %}
+{% block baslik %}Raporlar{% endblock %}
+{% block icerik %}
+<h1>Raporlar ve Zaman Serisi Analizi</h1>
+
+<div class="kart mb-3">
+  <form class="row g-2 align-items-end mb-3">
+    <div class="col-md-5"><label class="form-label small">Sensör</label>
+      <select name="sensor" class="form-select">
+        {% for s in sensor_listesi %}<option value="{{ s.sensor_id }}" {% if s.sensor_id == sensor_id %}selected{% endif %}>{{ s.lokasyon_adi }} · {{ s.cihaz_adi }} — {{ s.tip_adi }} ({{ s.birim }})</option>{% endfor %}
+      </select></div>
+    <div class="col-md-3"><label class="form-label small">Başlangıç</label><input type="datetime-local" name="bas" value="{{ bas }}" class="form-control"></div>
+    <div class="col-md-3"><label class="form-label small">Bitiş</label><input type="datetime-local" name="bit" value="{{ bit }}" class="form-control"></div>
+    <div class="col-md-1"><button class="btn btn-primary w-100">Göster</button></div>
+    <input type="hidden" name="d_bas" value="{{ d_bas }}"><input type="hidden" name="d_bit" value="{{ d_bit }}">
+  </form>
+  {% if sensor %}
+  <h2>Saatlik Ortalama / Min / Maks — {{ sensor.tip_adi }} ({{ sensor.birim }}), {{ sensor.cihaz_adi }}
+    <span class="sql-not ms-2"><code>CALL sp_saatlik_rapor({{ sensor_id }}, '{{ bas.replace("T"," ") }}', '{{ bit.replace("T"," ") }}')</code></span></h2>
+  <div class="small text-body-secondary mb-2">Uyarı aralığı: {{ limit(sensor.uyari_alt, sensor.uyari_ust) }} · Kritik aralık: {{ limit(sensor.kritik_alt, sensor.kritik_ust) }}</div>
+  {% if saatlik %}<canvas id="grafik" height="90"></canvas>
+  <details class="mt-2"><summary class="small">Saatlik tabloyu göster ({{ saatlik|length }} satır)</summary>
+    <div class="tablo-kaydir"><table class="table table-sm">
+      <thead><tr><th>Saat</th><th class="sayi">Ölçüm</th><th class="sayi">Ortalama</th><th class="sayi">Min</th><th class="sayi">Maks</th><th class="sayi">Sorunlu</th></tr></thead>
+      <tbody>{% for r in saatlik %}<tr><td>{{ r.saat }}</td><td class="sayi">{{ r.olcum_sayisi }}</td><td class="sayi">{{ r.ortalama|sayi }}</td><td class="sayi">{{ r.minimum|sayi }}</td><td class="sayi">{{ r.maksimum|sayi }}</td><td class="sayi">{{ r.sorunlu_olcum }}</td></tr>{% endfor %}</tbody>
+    </table></div></details>
+  {% else %}<p class="text-body-secondary">Seçilen aralıkta ölçüm yok.</p>{% endif %}
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-6">
+    <div class="kart">
+      <div class="d-flex justify-content-between align-items-start">
+        <h2>Günlük Özet — seçili sensör <span class="sql-not ms-2"><code>gunluk_ozet</code> + <code>fn_gunluk_ortalama()</code> + <code>fn_veri_tamlik_orani()</code></span></h2>
+        <form method="post" action="{{ url_for('gunluk_ozet_hesapla') }}" class="d-flex gap-1">
+          <input type="date" name="tarih" class="form-control form-control-sm" value="{{ d_bit }}">
+          <button class="btn btn-outline-primary btn-sm text-nowrap" title="sp_gunluk_ozet_olustur">Yeniden hesapla</button>
+        </form>
+      </div>
+      <div class="table-responsive"><table class="table table-sm">
+        <thead><tr><th>Tarih</th><th class="sayi">Ölçüm</th><th class="sayi">Ortalama</th><th class="sayi">fn_gunluk_ort.</th><th class="sayi">Min</th><th class="sayi">Maks</th><th class="sayi">Std</th><th class="sayi">Alarm</th><th class="sayi">Veri tamlığı</th></tr></thead>
+        <tbody>
+        {% for g in gunluk %}
+        <tr><td>{{ g.tarih|tarih('%d.%m.%Y') }}</td><td class="sayi">{{ g.olcum_sayisi }}</td><td class="sayi">{{ g.ortalama|sayi }}</td><td class="sayi">{{ g.fn_ortalama|sayi }}</td>
+          <td class="sayi">{{ g.minimum|sayi }}</td><td class="sayi">{{ g.maksimum|sayi }}</td><td class="sayi">{{ g.std_sapma|sayi }}</td><td class="sayi">{{ g.alarm_sayisi }}</td>
+          <td class="sayi"><span class="badge text-bg-{{ 'success' if g.tamlik is not none and g.tamlik >= 95 else ('warning' if g.tamlik is not none and g.tamlik >= 50 else 'danger') }}">%{{ g.tamlik|sayi(1) }}</span></td></tr>
+        {% else %}<tr><td colspan="9" class="text-body-secondary">Özet yok. "Yeniden hesapla" ile oluşturun.</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="col-xl-6">
+    <div class="kart">
+      <form class="d-flex gap-2 align-items-center justify-content-between mb-2">
+        <h2 class="mb-0">Dönemsel Lokasyon Raporu <span class="sql-not ms-2"><code>sp_donemsel_lokasyon_raporu</code></span></h2>
+        <div class="d-flex gap-1">
+          <input type="hidden" name="sensor" value="{{ sensor_id }}"><input type="hidden" name="bas" value="{{ bas }}"><input type="hidden" name="bit" value="{{ bit }}">
+          <input type="date" name="d_bas" value="{{ d_bas }}" class="form-control form-control-sm">
+          <input type="date" name="d_bit" value="{{ d_bit }}" class="form-control form-control-sm">
+          <button class="btn btn-outline-secondary btn-sm">Göster</button>
+        </div>
+      </form>
+      <div class="tablo-kaydir"><table class="table table-sm">
+        <thead><tr><th>Lokasyon</th><th>Tip</th><th class="sayi">Sensör</th><th class="sayi">Ölçüm</th><th class="sayi">Ort.</th><th class="sayi">Min</th><th class="sayi">Maks</th><th class="sayi">Alarm</th><th class="sayi">Kritik</th></tr></thead>
+        <tbody>
+        {% for r in donemsel %}
+        <tr><td>{{ r.lokasyon_adi }}</td><td>{{ r.tip_adi }} <span class="small text-body-secondary">{{ r.birim }}</span></td><td class="sayi">{{ r.sensor_sayisi }}</td><td class="sayi">{{ r.olcum_sayisi }}</td>
+          <td class="sayi">{{ r.ortalama|sayi }}</td><td class="sayi">{{ r.minimum|sayi }}</td><td class="sayi">{{ r.maksimum|sayi }}</td>
+          <td class="sayi">{{ r.alarm_sayisi }}</td><td class="sayi">{% if r.kritik_alarm %}<span class="badge text-bg-danger">{{ r.kritik_alarm }}</span>{% else %}0{% endif %}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block js %}
+{% if saatlik %}
+<script src="{{ url_for('static', filename='chart.umd.min.js') }}"></script>
+<script>
+const g = {{ grafik|tojson }};
+const lim = {{ {'Uyarı üst': sensor.uyari_ust, 'Uyarı alt': sensor.uyari_alt, 'Kritik üst': sensor.kritik_ust, 'Kritik alt': sensor.kritik_alt}|tojson }};
+const ds = [
+  {label: 'Maks', data: g.max, borderColor: 'rgba(13,110,253,.25)', backgroundColor: 'rgba(13,110,253,.08)', pointRadius: 0, fill: '+1', borderWidth: 1},
+  {label: 'Min', data: g.min, borderColor: 'rgba(13,110,253,.25)', pointRadius: 0, fill: false, borderWidth: 1},
+  {label: 'Saatlik ortalama', data: g.ort, borderColor: '#0d6efd', pointRadius: 1.5, tension: .25, borderWidth: 2},
+];
+for (const [ad, v] of Object.entries(lim)) {
+  if (v !== null) ds.push({label: ad, data: g.etiket.map(() => parseFloat(v)), borderColor: ad.startsWith('Kritik') ? '#dc3545' : '#ffc107', borderDash: [6,4], pointRadius: 0, borderWidth: 1.2});
+}
+new Chart(document.getElementById('grafik'), {type: 'line', data: {labels: g.etiket, datasets: ds},
+  options: {interaction: {mode: 'index', intersect: false}, plugins: {legend: {position: 'bottom'}}, scales: {x: {ticks: {maxTicksLimit: 16}}}}});
+</script>
+{% endif %}
+{% endblock %}

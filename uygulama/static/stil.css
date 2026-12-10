@@ -1,0 +1,14 @@
+body { background: #f4f6f9; }
+.kart { background: #fff; border: 1px solid #e3e7ee; border-radius: .6rem; padding: 1rem 1.25rem; }
+.kart h2, .kart h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: .75rem; }
+.stat { font-size: 1.9rem; font-weight: 700; line-height: 1.1; }
+.stat-etiket { color: #6c757d; font-size: .85rem; }
+.table { font-size: .875rem; margin-bottom: 0; }
+.table th { white-space: nowrap; color: #495057; font-weight: 600; }
+.table td.sayi, .table th.sayi { text-align: right; font-variant-numeric: tabular-nums; }
+.nokta { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .35rem; }
+.tablo-kaydir { max-height: 520px; overflow-y: auto; }
+.tablo-kaydir thead th { position: sticky; top: 0; background: #fff; z-index: 1; }
+.sql-not { font-size: .78rem; color: #6c757d; }
+.sql-not code { color: #6f42c1; }
+h1 { font-size: 1.4rem; font-weight: 600; }

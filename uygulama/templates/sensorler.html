@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_makro.html" import rozet, limit, sec %}
+{% block baslik %}Sensörler{% endblock %}
+{% block icerik %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="mb-0">Sensörler ve Eşik Değerleri</h1>
+  <a href="{{ url_for('sensor_form') }}" class="btn btn-primary btn-sm">+ Yeni Sensör</a>
+</div>
+<form class="row g-2 mb-3">
+  <div class="col-auto">{{ sec('tip', tipler, request.args.get('tip'), 'tip_id', 'tip_adi', bos='Tüm ölçüm tipleri') }}</div>
+  <div class="col-auto">{{ sec('cihaz', cihaz_listesi, request.args.get('cihaz'), 'cihaz_id', 'cihaz_adi', bos='Tüm cihazlar') }}</div>
+  <div class="col-auto"><button class="btn btn-outline-secondary">Filtrele</button></div>
+</form>
+<div class="kart">
+  <p class="sql-not">Kaynak: <code>vw_sensor_detay</code> (sensor + olcum_tipi + cihaz + cihaz_modeli + lokasyon + esik_degeri×2)</p>
+  <div class="table-responsive"><table class="table table-hover align-middle">
+    <thead><tr><th>#</th><th>Cihaz</th><th>Kanal</th><th>Tip</th><th>Lokasyon</th><th>Periyot</th><th class="sayi">Ofset</th><th>Uyarı aralığı</th><th>Kritik aralık</th><th>Aktif</th><th></th></tr></thead>
+    <tbody>
+    {% for s in sensorler %}
+    <tr class="{% if not s.aktif %}text-body-secondary{% endif %}">
+      <td>{{ s.sensor_id }}</td>
+      <td><a href="{{ url_for('cihaz_detay', cid=s.cihaz_id) }}">{{ s.cihaz_adi }}</a> {{ rozet(s.cihaz_durum) if s.cihaz_durum != 'AKTIF' }}</td>
+      <td>{{ s.kanal_no }}</td><td>{{ s.tip_adi }} <span class="small text-body-secondary">{{ s.birim }}</span></td>
+      <td>{{ s.lokasyon_adi }}</td><td>{{ s.ornekleme_saniye // 60 }} dk</td>
+      <td class="sayi">{{ s.kalibrasyon_ofseti|sayi(3) }}</td>
+      <td>{{ limit(s.uyari_alt, s.uyari_ust) }}</td><td>{{ limit(s.kritik_alt, s.kritik_ust) }}</td>
+      <td>{{ '✔' if s.aktif else '✖' }}</td>
+      <td class="text-nowrap"><a class="btn btn-outline-secondary btn-sm" href="{{ url_for('sensor_form', sid=s.sensor_id) }}">Düzenle</a>
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('olcumler', sensor=s.sensor_id) }}">Ölçümler</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}

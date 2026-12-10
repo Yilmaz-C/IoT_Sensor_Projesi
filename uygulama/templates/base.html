@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block baslik %}IoT Sensör Yönetimi{% endblock %} · IoT Sensör DB</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}">
+</head>
+<body>
+{% set sayfa = request.endpoint %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-semibold" href="{{ url_for('panel') }}">◉ IoT Sensör DB</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto">
+        {% for ep, ad in [('panel','Panel'),('cihazlar','Cihazlar'),('sensorler','Sensörler'),('olcumler','Ölçümler'),('alarmlar','Alarmlar'),('bakim','Bakım'),('raporlar','Raporlar'),('tanimlar','Tanımlar'),('loglar','Sistem Logu')] %}
+        <li class="nav-item">
+          <a class="nav-link {% if sayfa and sayfa.startswith(ep[:5]) %}active{% endif %}" href="{{ url_for(ep) }}">{{ ad }}
+            {% if ep == 'alarmlar' and acik_alarm %}<span class="badge text-bg-danger ms-1">{{ acik_alarm }}</span>{% endif %}
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      <form method="post" action="{{ url_for('kullanici_sec') }}" class="d-flex align-items-center gap-2">
+        <label class="text-white-50 small text-nowrap">İşlemi yapan:</label>
+        <select name="kullanici_id" class="form-select form-select-sm" onchange="this.form.submit()">
+          <option value="">— kullanıcı seçin —</option>
+          {% for k in nav_kullanicilar %}
+          <option value="{{ k.kullanici_id }}" {% if k.kullanici_id == aktif_kullanici %}selected{% endif %}>{{ k.ad }} ({{ k.rol_adi }})</option>
+          {% endfor %}
+        </select>
+      </form>
+    </div>
+  </div>
+</nav>
+
+<main class="container-fluid py-3 px-4">
+  {% with mesajlar = get_flashed_messages(with_categories=true) %}
+    {% for kat, m in mesajlar %}
+    <div class="alert alert-{{ kat }} alert-dismissible fade show py-2" role="alert">
+      {{ m }}<button type="button" class="btn-close py-2" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+  {% endwith %}
+  {% block icerik %}{% endblock %}
+</main>
+
+<footer class="text-center text-body-secondary small py-3">Akıllı Sensör ve Zaman Serisi Veri Yönetim Sistemi · Veritabanı Uygulamaları Dönem Projesi</footer>
+<script src="{{ url_for('static', filename='bootstrap.bundle.min.js') }}"></script>
+{% block js %}{% endblock %}
+</body>
+</html>

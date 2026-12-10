@@ -1,0 +1,27 @@
+{% macro rozet(v) -%}
+<span class="badge text-bg-{{ ROZET.get(v, 'light') }}">{{ v if v is not none else '-' }}</span>
+{%- endmacro %}
+
+{% macro cevrimici(v) -%}
+{% if v %}<span class="nokta bg-success"></span>Çevrimiçi{% else %}<span class="nokta bg-danger"></span>Çevrimdışı{% endif %}
+{%- endmacro %}
+
+{% macro limit(alt, ust) -%}
+{% if alt is none and ust is none %}<span class="text-body-secondary">—</span>{% else %}{{ alt|sayi if alt is not none else '−∞' }} … {{ ust|sayi if ust is not none else '+∞' }}{% endif %}
+{%- endmacro %}
+
+{% macro sec(ad, secenekler, secili, deger_alani, etiket_alani, bos=None, zorunlu=False, ekstra='', boyut='') -%}
+<select name="{{ ad }}" class="form-select {{ boyut }}" {% if zorunlu %}required{% endif %} {{ ekstra|safe }}>
+  {% if bos is not none %}<option value="">{{ bos }}</option>{% endif %}
+  {% for s in secenekler %}
+  <option value="{{ s[deger_alani] }}" {% if secili is not none and s[deger_alani]|string == secili|string %}selected{% endif %}>{{ s[etiket_alani] }}</option>
+  {% endfor %}
+</select>
+{%- endmacro %}
+
+{% macro duz_sec(ad, secenekler, secili, bos=None, zorunlu=False) -%}
+<select name="{{ ad }}" class="form-select" {% if zorunlu %}required{% endif %}>
+  {% if bos is not none %}<option value="">{{ bos }}</option>{% endif %}
+  {% for s in secenekler %}<option {% if s == secili %}selected{% endif %}>{{ s }}</option>{% endfor %}
+</select>
+{%- endmacro %}

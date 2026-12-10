@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_makro.html" import rozet %}
+{% block baslik %}Gösterge Paneli{% endblock %}
+{% block icerik %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="mb-0">Gösterge Paneli</h1>
+  <form method="post" action="{{ url_for('simulasyon') }}" class="d-flex gap-2 align-items-center">
+    <div class="form-check mb-0">
+      <input class="form-check-input" type="checkbox" name="anomali" value="1" id="anomali">
+      <label class="form-check-label small" for="anomali">Rastgele bir sensörde anomali oluştur</label>
+    </div>
+    <button class="btn btn-primary btn-sm">▶ Anlık ölçüm al (simülasyon)</button>
+  </form>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-2"><div class="kart"><div class="stat">{{ ist.cevrimici }}/{{ ist.cihaz }}</div><div class="stat-etiket">Çevrimiçi cihaz</div></div></div>
+  <div class="col-6 col-lg-2"><div class="kart"><div class="stat">{{ ist.sensor }}</div><div class="stat-etiket">Aktif sensör</div></div></div>
+  <div class="col-6 col-lg-3"><div class="kart"><div class="stat">{{ "{:,}".format(ist.olcum24).replace(",", ".") }}</div><div class="stat-etiket">Son 24 saatteki ölçüm (toplam {{ "{:,}".format(ist.olcum_toplam).replace(",", ".") }})</div></div></div>
+  <div class="col-6 col-lg-2"><div class="kart"><div class="stat text-danger">{{ acik_alarm }}</div><div class="stat-etiket">Açık alarm</div></div></div>
+  <div class="col-6 col-lg-3"><div class="kart"><div class="stat text-danger">{{ ist.kritik }}</div><div class="stat-etiket">Kapatılmamış KRİTİK alarm</div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-7">
+    <div class="kart mb-3">
+      <h2>Aktif Alarmlar <span class="sql-not ms-2">view: <code>vw_aktif_alarmlar</code></span></h2>
+      {% if alarmlar %}
+      <div class="table-responsive"><table class="table table-hover align-middle">
+        <thead><tr><th>#</th><th>Seviye</th><th>Durum</th><th>Lokasyon / Cihaz</th><th>Tip</th><th class="sayi">Değer</th><th class="sayi">Limit</th><th>Zaman</th></tr></thead>
+        <tbody>
+        {% for a in alarmlar %}
+        <tr>
+          <td><a href="{{ url_for('alarm_detay', aid=a.alarm_id) }}">{{ a.alarm_id }}</a></td>
+          <td>{{ rozet(a.seviye) }}</td><td>{{ rozet(a.durum) }}</td>
+          <td>{{ a.lokasyon_adi }}<div class="small text-body-secondary">{{ a.cihaz_adi }}</div></td>
+          <td>{{ a.tip_adi }}</td>
+          <td class="sayi fw-semibold">{{ a.deger|sayi }} {{ a.birim }}</td>
+          <td class="sayi">{{ '<' if a.ihlal_yonu == 'ALT' else '>' }} {{ a.asilan_limit|sayi }}</td>
+          <td class="text-nowrap">{{ a.olusma_zamani|tarih }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      <a class="small" href="{{ url_for('alarmlar') }}">Tüm alarmlar →</a>
+      {% else %}<p class="text-success mb-0">Açık alarm yok.</p>{% endif %}
+    </div>
+
+    <div class="kart">
+      <h2>Lokasyon Bazlı Alarm Özeti <span class="sql-not ms-2">view: <code>vw_lokasyon_alarm_ozeti</code></span></h2>
+      <table class="table table-sm">
+        <thead><tr><th>Lokasyon</th><th>Bina</th><th class="sayi">Cihaz</th><th class="sayi">Toplam alarm</th><th class="sayi">Kritik</th><th class="sayi">Son 24 saat</th><th class="sayi">Açık</th></tr></thead>
+        <tbody>
+        {% for l in lokasyonlar %}
+        <tr><td><a href="{{ url_for('alarmlar', lokasyon=l.lokasyon_id, durum='HEPSI') }}">{{ l.lokasyon_adi }}</a></td><td>{{ l.bina }}</td>
+          <td class="sayi">{{ l.cihaz_sayisi }}</td><td class="sayi">{{ l.toplam_alarm }}</td><td class="sayi">{{ l.kritik_alarm }}</td>
+          <td class="sayi">{{ l.son_24_saat_alarm }}</td>
+          <td class="sayi">{% if l.acik_alarm %}<span class="badge text-bg-danger">{{ l.acik_alarm }}</span>{% else %}0{% endif %}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="col-xl-5">
+    <div class="kart">
+      <h2>Sensörlerin Son Ölçümleri <span class="sql-not ms-2">view: <code>vw_son_olcumler</code> + <code>fn_esik_durumu()</code></span></h2>
+      <div class="tablo-kaydir"><table class="table table-sm align-middle">
+        <thead><tr><th>Lokasyon</th><th>Tip</th><th class="sayi">Değer</th><th>Durum</th><th class="sayi">Önce</th></tr></thead>
+        <tbody>
+        {% for s in son %}
+        <tr>
+          <td>{{ s.lokasyon_adi }}<div class="small text-body-secondary">{{ s.cihaz_adi }}</div></td>
+          <td><a href="{{ url_for('raporlar', sensor=s.sensor_id) }}">{{ s.tip_adi }}</a></td>
+          <td class="sayi fw-semibold">{{ s.deger|sayi(1) }} <span class="text-body-secondary small">{{ s.birim }}</span></td>
+          <td>{{ rozet(s.esik_durumu) }}</td>
+          <td class="sayi small {% if s.dakika_once > 60 %}text-danger{% endif %}">{% if s.dakika_once < 120 %}{{ s.dakika_once }} dk{% else %}{{ (s.dakika_once/60)|round|int }} sa{% endif %}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

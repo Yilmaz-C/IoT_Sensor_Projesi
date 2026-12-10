@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_makro.html" import rozet %}
+{% block baslik %}Sistem Logu{% endblock %}
+{% block icerik %}
+<h1>Sistem Logu</h1>
+<div class="row g-3">
+  <div class="col-xl-7"><div class="kart">
+    <div class="d-flex justify-content-between align-items-center">
+      <h2>Denetim Kaydı <span class="sql-not ms-2"><code>sistem_log</code> — trigger'lar tarafından yazılır</span></h2>
+      <form><select name="tablo" class="form-select form-select-sm" onchange="this.form.submit()"><option value="">Tüm tablolar</option>
+        {% for t in tablolar %}<option value="{{ t.tablo_adi }}" {% if tablo == t.tablo_adi %}selected{% endif %}>{{ t.tablo_adi }} ({{ t.n }})</option>{% endfor %}</select></form>
+    </div>
+    <div class="tablo-kaydir" style="max-height:650px"><table class="table table-sm">
+      <thead><tr><th>#</th><th>Zaman</th><th>Tablo</th><th>İşlem</th><th>Kayıt</th><th>Detay</th></tr></thead><tbody>
+      {% for l in loglar %}<tr><td>{{ l.log_id }}</td><td class="text-nowrap small">{{ l.log_zamani|tarih('%d.%m.%Y %H:%M:%S') }}</td><td>{{ l.tablo_adi }}</td><td>{{ rozet(l.islem) }}</td><td>{{ l.kayit_id }}</td><td class="small">{{ l.detay }}</td></tr>{% endfor %}
+      </tbody></table></div>
+  </div></div>
+  <div class="col-xl-5"><div class="kart">
+    <h2>Cihaz Durum Geçmişi <span class="sql-not ms-2"><code>cihaz_durum_gecmisi</code></span></h2>
+    <table class="table table-sm"><thead><tr><th>Zaman</th><th>Cihaz</th><th>Eski</th><th>Yeni</th></tr></thead><tbody>
+    {% for g in gecmis %}<tr><td class="small text-nowrap">{{ g.degisim_zamani|tarih }}</td><td><a href="{{ url_for('cihaz_detay', cid=g.cihaz_id) }}">{{ g.cihaz_adi }}</a></td><td>{{ rozet(g.eski_durum) }}</td><td>{{ rozet(g.yeni_durum) }}</td></tr>{% endfor %}
+    </tbody></table>
+  </div></div>
+</div>
+{% endblock %}

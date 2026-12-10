@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_makro.html" import sec %}
+{% block baslik %}Kullanıcı Düzenle{% endblock %}
+{% block icerik %}
+<h1>Kullanıcı Düzenle</h1>
+<div class="kart" style="max-width:700px">
+  <form method="post" class="row g-3">
+    <div class="col-md-6"><label class="form-label">Ad *</label><input name="ad" class="form-control" required value="{{ k.ad }}"></div>
+    <div class="col-md-6"><label class="form-label">Soyad *</label><input name="soyad" class="form-control" required value="{{ k.soyad }}"></div>
+    <div class="col-md-6"><label class="form-label">E-posta *</label><input type="email" name="eposta" class="form-control" required value="{{ k.eposta }}"></div>
+    <div class="col-md-6"><label class="form-label">Telefon</label><input name="telefon" class="form-control" value="{{ k.telefon or '' }}"></div>
+    <div class="col-md-6"><label class="form-label">Rol</label>{{ sec('rol_id', roller, k.rol_id, 'rol_id', 'rol_adi', zorunlu=True) }}</div>
+    <div class="col-md-6 d-flex align-items-end"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="aktif" value="1" id="aktif" {% if k.aktif %}checked{% endif %}><label class="form-check-label" for="aktif">Aktif</label></div></div>
+    <div class="col-12 d-flex gap-2"><button class="btn btn-primary">Kaydet</button><a class="btn btn-outline-secondary" href="{{ url_for('tanimlar') }}">Vazgeç</a></div>
+  </form>
+</div>
+{% endblock %}

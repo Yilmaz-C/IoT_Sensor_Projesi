@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_makro.html" import rozet, cevrimici, sec, duz_sec %}
+{% block baslik %}Cihazlar{% endblock %}
+{% block icerik %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="mb-0">Cihazlar</h1>
+  <div class="d-flex gap-2">
+    <form method="post" action="{{ url_for('iletisim_kontrol') }}" class="d-flex gap-1 align-items-center" title="sp_iletisim_kontrol">
+      <input type="number" name="dakika" value="60" min="5" class="form-control form-control-sm" style="width:80px">
+      <button class="btn btn-outline-danger btn-sm text-nowrap">dk veri yoksa ARIZALI işaretle</button>
+    </form>
+    <a href="{{ url_for('cihaz_form') }}" class="btn btn-primary btn-sm">+ Yeni Cihaz</a>
+  </div>
+</div>
+
+<form class="row g-2 mb-3">
+  <div class="col-auto">{{ duz_sec('durum', durumlar, request.args.get('durum'), bos='Tüm durumlar') }}</div>
+  <div class="col-auto">{{ sec('lokasyon', lokasyonlar, request.args.get('lokasyon'), 'lokasyon_id', 'lokasyon_adi', bos='Tüm lokasyonlar') }}</div>
+  <div class="col-auto"><button class="btn btn-outline-secondary">Filtrele</button></div>
+</form>
+
+<div class="kart">
+  <p class="sql-not">Kaynak: <code>vw_cihaz_ozet</code> (cihaz + cihaz_modeli + lokasyon + sensor + alarm) · çevrimiçi bilgisi <code>fn_cihaz_cevrimici()</code></p>
+  <div class="table-responsive"><table class="table table-hover align-middle">
+    <thead><tr><th>#</th><th>Seri No</th><th>Cihaz</th><th>Model</th><th>Haberleşme</th><th>Lokasyon</th><th>Durum</th><th>Bağlantı</th><th>Son iletişim</th><th class="sayi">Sensör</th><th class="sayi">Açık alarm</th><th></th></tr></thead>
+    <tbody>
+    {% for c in cihazlar %}
+    <tr>
+      <td>{{ c.cihaz_id }}</td>
+      <td class="font-monospace small">{{ c.seri_no }}</td>
+      <td><a href="{{ url_for('cihaz_detay', cid=c.cihaz_id) }}">{{ c.cihaz_adi }}</a></td>
+      <td>{{ c.model }}</td><td>{{ c.haberlesme }} · {{ c.guc_kaynagi }}</td>
+      <td>{{ c.lokasyon_adi }}</td>
+      <td>{{ rozet(c.durum) }}</td>
+      <td class="small text-nowrap">{{ cevrimici(c.cevrimici) }}</td>
+      <td class="small text-nowrap">{{ c.son_iletisim|tarih }}</td>
+      <td class="sayi">{{ c.sensor_sayisi }}</td>
+      <td class="sayi">{% if c.acik_alarm_sayisi %}<span class="badge text-bg-danger">{{ c.acik_alarm_sayisi }}</span>{% else %}0{% endif %}</td>
+      <td><a class="btn btn-outline-secondary btn-sm" href="{{ url_for('cihaz_form', cid=c.cihaz_id) }}">Düzenle</a></td>
+    </tr>
+    {% else %}<tr><td colspan="12" class="text-center text-body-secondary">Kayıt yok</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}

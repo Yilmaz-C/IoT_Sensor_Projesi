@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_makro.html" import rozet %}
+{% block baslik %}Ölçümler{% endblock %}
+{% block icerik %}
+<h1>Ölçümler (Zaman Serisi)</h1>
+<div class="row g-3">
+  <div class="col-xl-4">
+    <div class="kart">
+      <h2>Yeni Ölçüm Gir <span class="sql-not ms-2"><code>CALL sp_olcum_ekle(...)</code></span></h2>
+      <form method="post" class="row g-2">
+        <div class="col-12"><label class="form-label">Sensör *</label>
+          <select name="sensor_id" class="form-select" required>
+            <option value="">Seçiniz</option>
+            {% for s in sensor_listesi %}
+            <option value="{{ s.sensor_id }}" {% if s.sensor_id == sensor_id %}selected{% endif %}>#{{ s.sensor_id }} {{ s.cihaz_adi }} — {{ s.tip_adi }} ({{ s.birim }}){% if not s.aktif %} [pasif]{% elif s.cihaz_durum != 'AKTIF' %} [{{ s.cihaz_durum }}]{% endif %}</option>
+            {% endfor %}
+          </select></div>
+        <div class="col-6"><label class="form-label">Ham değer *</label><input type="number" step="0.001" name="deger" class="form-control" required></div>
+        <div class="col-6"><label class="form-label">Zaman</label><input type="datetime-local" name="olcum_zamani" class="form-control" max="{{ simdi }}">
+          <div class="form-text">Boş = şimdi</div></div>
+        <div class="col-12"><button class="btn btn-primary w-100">Ölçümü Kaydet</button></div>
+      </form>
+      <div class="sql-not mt-3">
+        Prosedür sensör/cihaz durumunu ve tarihi doğrular, kalibrasyon ofsetini uygular.
+        <code>trg_olcum_once_ekle</code> fiziksel aralık dışını <b>HATALI</b>, ani sıçramayı <b>SUPHELI</b> işaretler;
+        <code>trg_olcum_sonra_ekle</code> eşik aşımında otomatik <b>ALARM</b> üretir.
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-8">
+    <div class="kart">
+      <form class="row g-2 mb-2">
+        <div class="col-md-4"><select name="sensor" class="form-select form-select-sm">
+          <option value="">Tüm sensörler</option>
+          {% for s in sensor_listesi %}<option value="{{ s.sensor_id }}" {% if s.sensor_id == sensor_id %}selected{% endif %}>#{{ s.sensor_id }} {{ s.cihaz_adi }} — {{ s.tip_adi }}</option>{% endfor %}
+        </select></div>
+        <div class="col-md-3"><input type="datetime-local" name="bas" value="{{ bas }}" class="form-control form-control-sm"></div>
+        <div class="col-md-3"><input type="datetime-local" name="bit" value="{{ bit }}" class="form-control form-control-sm"></div>
+        <div class="col-md-1"><select name="kalite" class="form-select form-select-sm"><option value="">Kalite</option>
+          {% for k in ['GECERLI','SUPHELI','HATALI'] %}<option {% if kalite == k %}selected{% endif %}>{{ k }}</option>{% endfor %}</select></div>
+        <div class="col-md-1"><button class="btn btn-outline-secondary btn-sm w-100">Ara</button></div>
+      </form>
+      <div class="small text-body-secondary mb-1">{{ liste|length }} kayıt (en fazla 500, en yeni önce)</div>
+      <div class="tablo-kaydir"><table class="table table-sm table-hover">
+        <thead><tr><th>Ölçüm #</th><th>Zaman</th><th>Sensör</th><th>Lokasyon</th><th class="sayi">Değer</th><th>Kalite</th><th>Alarm</th></tr></thead>
+        <tbody>
+        {% for o in liste %}
+        <tr>
+          <td>{{ o.olcum_id }}</td><td class="text-nowrap">{{ o.olcum_zamani|tarih('%d.%m.%Y %H:%M:%S') }}</td>
+          <td>#{{ o.sensor_id }} {{ o.cihaz_adi }} <span class="text-body-secondary">— {{ o.tip_adi }}</span></td>
+          <td>{{ o.lokasyon_adi }}</td>
+          <td class="sayi fw-semibold">{{ o.deger|sayi }} <span class="fw-normal text-body-secondary small">{{ o.birim }}</span></td>
+          <td>{{ rozet(o.kalite) }}</td>
+          <td>{% if o.alarm_id %}<a class="badge text-bg-danger text-decoration-none" href="{{ url_for('alarm_detay', aid=o.alarm_id) }}">#{{ o.alarm_id }}</a>{% endif %}</td>
+        </tr>
+        {% else %}<tr><td colspan="7" class="text-center text-body-secondary">Kayıt bulunamadı</td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

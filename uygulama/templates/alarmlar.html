@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_makro.html" import rozet, sec %}
+{% block baslik %}Alarmlar{% endblock %}
+{% block icerik %}
+<h1>Alarmlar</h1>
+<form class="row g-2 mb-3">
+  <div class="col-auto"><select name="durum" class="form-select">
+    {% for d, ad in [('AKTIF','Aktif (açık + onaylı)'),('ACIK','Açık'),('ONAYLANDI','Onaylandı'),('KAPANDI','Kapandı'),('HEPSI','Hepsi')] %}
+    <option value="{{ d }}" {% if durum == d %}selected{% endif %}>{{ ad }}</option>{% endfor %}</select></div>
+  <div class="col-auto"><select name="seviye" class="form-select"><option value="">Tüm seviyeler</option>
+    {% for s in ['UYARI','KRITIK'] %}<option {% if request.args.get('seviye') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  <div class="col-auto">{{ sec('lokasyon', lokasyonlar, request.args.get('lokasyon'), 'lokasyon_id', 'lokasyon_adi', bos='Tüm lokasyonlar') }}</div>
+  <div class="col-auto"><button class="btn btn-outline-secondary">Filtrele</button></div>
+</form>
+<div class="kart">
+  <p class="sql-not">Kaynak: <code>vw_alarm_detay</code> · İşlemler: <code>CALL sp_alarm_islem(alarm, kullanıcı, 'ONAY'|'KAPATMA', not)</code>
+    {% if not aktif_kullanici %}<span class="text-danger ms-2">İşlem yapmak için sağ üstten kullanıcı seçin.</span>{% endif %}</p>
+  <div class="table-responsive"><table class="table table-hover align-middle">
+    <thead><tr><th>#</th><th>Seviye</th><th>Durum</th><th>Oluşma</th><th>Lokasyon / Cihaz</th><th>Tip</th><th class="sayi">Değer</th><th class="sayi">Limit</th><th class="sayi">Süre</th><th>İşlem</th></tr></thead>
+    <tbody>
+    {% for a in alarmlar %}
+    <tr>
+      <td><a href="{{ url_for('alarm_detay', aid=a.alarm_id) }}">{{ a.alarm_id }}</a></td>
+      <td>{{ rozet(a.seviye) }}</td><td>{{ rozet(a.durum) }}</td>
+      <td class="text-nowrap">{{ a.olusma_zamani|tarih }}</td>
+      <td>{{ a.lokasyon_adi }}<div class="small text-body-secondary">{{ a.cihaz_adi }}</div></td>
+      <td>{{ a.tip_adi }}</td>
+      <td class="sayi fw-semibold">{{ a.deger|sayi }} {{ a.birim }}</td>
+      <td class="sayi">{{ '<' if a.ihlal_yonu == 'ALT' else '>' }} {{ a.asilan_limit|sayi }}</td>
+      <td class="sayi">{% if a.sure_dakika < 120 %}{{ a.sure_dakika }} dk{% else %}{{ (a.sure_dakika/60)|round(1) }} sa{% endif %}</td>
+      <td class="text-nowrap">
+        {% if a.durum != 'KAPANDI' %}
+        <form method="post" action="{{ url_for('alarm_islem', aid=a.alarm_id) }}" class="d-inline">
+          {% if a.durum == 'ACIK' %}<button name="islem" value="ONAY" class="btn btn-outline-warning btn-sm">Onayla</button>{% endif %}
+          <button name="islem" value="KAPATMA" class="btn btn-outline-secondary btn-sm">Kapat</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="10" class="text-center text-body-secondary">Alarm bulunamadı</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}
