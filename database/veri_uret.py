@@ -31,14 +31,14 @@ ROLLER = [
 ]
 
 KULLANICILAR = [  # ad, soyad, eposta, telefon, rol_id
-    ("Ayşe", "Yılmaz", "ayse.yilmaz@iot-kampus.com", "05321112233", 1),
-    ("Mehmet", "Kaya", "mehmet.kaya@iot-kampus.com", "05332223344", 2),
-    ("Zeynep", "Demir", "zeynep.demir@iot-kampus.com", "05343334455", 2),
-    ("Emre", "Şahin", "emre.sahin@iot-kampus.com", "05354445566", 3),
-    ("Elif", "Çelik", "elif.celik@iot-kampus.com", "05365556677", 3),
-    ("Burak", "Arslan", "burak.arslan@iot-kampus.com", "05376667788", 4),
-    ("Selin", "Aydın", "selin.aydin@iot-kampus.com", "05387778899", 2),
-    ("Can", "Öztürk", "can.ozturk@iot-kampus.com", "05398889900", 3),
+    ("Samet", "Aymaz", "samet.aymaz@iot-kampus.com", "05321112233", 1),
+    ("Ramazan Özgür", "Doğan", "ramazan.dogan@iot-kampus.com", "05332223344", 2),
+    ("Leo", "Messi", "leo.messi@iot-kampus.com", "05343334455", 2),
+    ("Ali", "Pekin", "ali.pekin@iot-kampus.com", "05354445566", 3),
+    ("Oğuzhan", "Topal", "oguzhan.topal@iot-kampus.com", "05365556677", 3),
+    ("Eşref", "Melih", "esref.melih@iot-kampus.com", "05376667788", 4),
+    ("Yılmaz", "Çolak", "yilmaz.colak@iot-kampus.com", "05387778899", 2),
+    ("Cristiano", "Ronaldo", "cristiano.ronaldo@iot-kampus.com", "05398889900", 3),
 ]
 
 LOKASYONLAR = [  # ad, bina, kat, oda, enlem, boylam

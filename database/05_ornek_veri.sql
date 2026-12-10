@@ -12,14 +12,14 @@ INSERT INTO rol (rol_adi, aciklama) VALUES
 ('İzleyici', 'Sadece raporları görüntüler');
 
 INSERT INTO kullanici (ad, soyad, eposta, telefon, rol_id, kayit_tarihi) VALUES
-('Ayşe', 'Yılmaz', 'ayse.yilmaz@iot-kampus.com', '05321112233', 1, NOW() - INTERVAL 400 DAY),
-('Mehmet', 'Kaya', 'mehmet.kaya@iot-kampus.com', '05332223344', 2, NOW() - INTERVAL 380 DAY),
-('Zeynep', 'Demir', 'zeynep.demir@iot-kampus.com', '05343334455', 2, NOW() - INTERVAL 360 DAY),
-('Emre', 'Şahin', 'emre.sahin@iot-kampus.com', '05354445566', 3, NOW() - INTERVAL 340 DAY),
-('Elif', 'Çelik', 'elif.celik@iot-kampus.com', '05365556677', 3, NOW() - INTERVAL 320 DAY),
-('Burak', 'Arslan', 'burak.arslan@iot-kampus.com', '05376667788', 4, NOW() - INTERVAL 300 DAY),
-('Selin', 'Aydın', 'selin.aydin@iot-kampus.com', '05387778899', 2, NOW() - INTERVAL 280 DAY),
-('Can', 'Öztürk', 'can.ozturk@iot-kampus.com', '05398889900', 3, NOW() - INTERVAL 260 DAY);
+('Samet', 'Aymaz', 'samet.aymaz@iot-kampus.com', '05321112233', 1, NOW() - INTERVAL 400 DAY),
+('Ramazan Özgür', 'Doğan', 'ramazan.dogan@iot-kampus.com', '05332223344', 2, NOW() - INTERVAL 380 DAY),
+('Leo', 'Messi', 'leo.messi@iot-kampus.com', '05343334455', 2, NOW() - INTERVAL 360 DAY),
+('Ali', 'Pekin', 'ali.pekin@iot-kampus.com', '05354445566', 3, NOW() - INTERVAL 340 DAY),
+('Oğuzhan', 'Topal', 'oguzhan.topal@iot-kampus.com', '05365556677', 3, NOW() - INTERVAL 320 DAY),
+('Eşref', 'Melih', 'esref.melih@iot-kampus.com', '05376667788', 4, NOW() - INTERVAL 300 DAY),
+('Yılmaz', 'Çolak', 'yilmaz.colak@iot-kampus.com', '05387778899', 2, NOW() - INTERVAL 280 DAY),
+('Cristiano', 'Ronaldo', 'cristiano.ronaldo@iot-kampus.com', '05398889900', 3, NOW() - INTERVAL 260 DAY);
 
 INSERT INTO lokasyon (lokasyon_adi, bina, kat, oda, enlem, boylam) VALUES
 ('Sunucu Odası', 'Bilgi İşlem Binası', -1, 'B-01', 40.995512, 39.771204),
